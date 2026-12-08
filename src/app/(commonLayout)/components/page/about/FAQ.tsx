@@ -1,95 +1,85 @@
-"use client"
+"use client";
 
-import React, { useRef, useState } from "react";
+import React, { useState } from "react";
+import Link from "next/link";
+import { Plus } from "lucide-react";
 
 interface FAQItem {
-    question: string;
-    answer: string;
+  question: string;
+  answer: string;
 }
 
 const faqs: FAQItem[] = [
-//    this website is about animal tips and story
-     
-    {
-        question: "What is the purpose of this website?",
-        answer: "This website is about animal tips and story",
-    },
-    {
-        question: "How do I get in touch with the website owner?",
-        answer: "You can get in touch with the website owner by visiting the contact page.",
-    },
-     {
-        question: "How can I contribute to the website?",
-        answer: "You can contribute to the website by submitting your own animal tips and stories.",
-     }
+  {
+    question: "What is the purpose of this website?",
+    answer:
+      "PsTips is a community for sharing animal care tips and stories, so every pet parent can learn from others' experience.",
+  },
+  {
+    question: "How do I get in touch with the website owner?",
+    answer: "You can get in touch with the website owner by visiting the contact page.",
+  },
+  {
+    question: "How can I contribute to the website?",
+    answer:
+      "Create a free account, then share your own animal tips and stories from your dashboard. You can even publish premium content.",
+  },
 ];
 
 const FAQSection: React.FC = () => {
-    const [openIndex, setOpenIndex] = useState<number | null>(null);
-    const answerRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
 
-    const toggleFAQ = (index: number) => {
-        setOpenIndex(openIndex === index ? null : index);
-        if (answerRefs.current[index]) {
-            const answerElement = answerRefs.current[index]!;
-            answerElement.style.height = openIndex === index ? "0px" : `${answerElement.scrollHeight}px`;
-        }
-    };
+  return (
+    <section id="faq" className="container-x grid items-start gap-12 py-20 lg:grid-cols-[1fr_1.2fr] lg:py-28">
+      <div className="space-y-5 lg:sticky lg:top-28">
+        <span className="eyebrow">Why this website?</span>
+        <h2 className="section-title">Have questions? We&rsquo;ve got answers.</h2>
+        <p className="section-lead">
+          Your stories and tips matter. Most new pet owners aren&rsquo;t aware of everything their companions need
+          &mdash; what you share helps them understand different animals, their care and their needs.
+        </p>
+        <Link href="/contact" className="btn-ghost">
+          Still curious? Contact us
+        </Link>
+      </div>
 
-    return (
-        <section className=" lg:py-40 md:pt-0 
-         px-6  grid lg:grid-cols-2 grid-cols-1 
-           lg:gap-2 gap-10 items-center py-20 ">
-            <div className=" lg:w-[80%]  mx-auto text-center md:mt-0 ">
-                <h2 className="text-xl text-blue-900 font-bold"> Why this website ?</h2>
-               
-
-                <h3 className="text-4xl font-extrabold text-gray-900 my-4   dark:text-white ">
-                    Have Any Questions? Feel Free To Ask.
-                </h3>
-                <p className="text-gray-600 lg:mb-8 m-0 text-left  dark:text-white">
-                    Your story and tips are important to us. Your tips and stories can help others to take care of their pets.
-                    it can also help others to learn about the different types of animals and their care and needs.
-                    Most new pet owners are not aware of the needs of their pets. Your tips can help them to take care of their pets.
-                </p>
+      <div className="space-y-4">
+        {faqs.map((faq, index) => {
+          const open = openIndex === index;
+          return (
+            <div
+              key={faq.question}
+              className={`surface overflow-hidden transition-colors ${open ? "ring-2 ring-brand-300 dark:ring-brand-500/40" : ""}`}
+            >
+              <button
+                className="flex w-full items-center justify-between gap-4 p-6 text-left font-display text-lg font-semibold"
+                onClick={() => setOpenIndex(open ? null : index)}
+                aria-expanded={open}
+              >
+                {faq.question}
+                <span
+                  className={`grid h-9 w-9 shrink-0 place-items-center rounded-full transition-all ${
+                    open ? "rotate-45 bg-brand-500 text-white" : "bg-muted text-ink dark:text-white"
+                  }`}
+                >
+                  <Plus size={18} />
+                </span>
+              </button>
+              <div
+                className={`grid transition-all duration-300 ease-out ${
+                  open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+                }`}
+              >
+                <div className="overflow-hidden">
+                  <p className="px-6 pb-6 text-muted-foreground">{faq.answer}</p>
+                </div>
+              </div>
             </div>
-
-        
-
-
-
-            <div className="">
-                {faqs.map((faq, index) => (
-                    <div key={index} className="border-b border-gray-200  dark:text-white">
-                        <button
-                            className="w-full text-left p-4 font-semibold text-gray-800 flex justify-between items-center  dark:text-gray-200"
-                            onClick={() => toggleFAQ(index)}
-                        >
-                            {faq.question}
-                            <span
-                                className={`ml-4 transform transition-transform ${openIndex === index ? "rotate-180" : ""
-                                    }`}
-                            >
-                                ▼
-                            </span>
-                        </button>
-                        <div
-                            ref={(el) => {
-                                answerRefs.current[index] = el;
-                            }}
-                            className="overflow-hidden transition-all duration-300  dark:text-white"
-                            style={{ height: openIndex === index ? "auto" : "0px" }}
-                        >
-                            <div className="p-4 text-gray-600  dark:text-white">
-                                {faq.answer}
-                            </div>
-                        </div>
-                    </div>
-                ))}
-            </div>
-
-        </section>
-    );
+          );
+        })}
+      </div>
+    </section>
+  );
 };
 
 export default FAQSection;

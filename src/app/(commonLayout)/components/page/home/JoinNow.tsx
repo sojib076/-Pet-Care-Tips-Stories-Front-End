@@ -1,129 +1,82 @@
 "use client";
 
-import { Avatar, Button, Card, CardBody, CardHeader } from '@nextui-org/react';
-import React from 'react';
-import { motion, } from 'framer-motion';
-import { UserPlus } from 'lucide-react';
-import { toast } from 'sonner';
+import React from "react";
+import Link from "next/link";
+import { motion } from "framer-motion";
+import { ArrowRight, Mail } from "lucide-react";
+import { toast } from "sonner";
+
+const recentJoins = ["A", "B", "C", "D", "E"];
+const avatarTints = ["bg-brand-400", "bg-emerald-400", "bg-sky-400", "bg-amber-400", "bg-pink-400"];
 
 const JoinNow = () => {
-    const recentJoins = [
-        { id: 1, name: 'Alice', avatar: '/placeholder.svg' },
-        { id: 2, name: 'Bob', avatar: '/placeholder.svg' },
-        { id: 3, name: 'Charlie', avatar: '/placeholder.svg' },
-      ]
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    toast.success("Subscribed successfully!");
+    e.currentTarget.reset();
+  };
 
-      const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        // Handle form submission
-        toast.success('Subscribed successfully!');
-      }
-      
-    return (
+  return (
+    <section className="container-x py-20 lg:py-28">
+      <motion.div
+        initial={{ opacity: 0, y: 30 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.6 }}
+        className="relative overflow-hidden rounded-[2.5rem] bg-ink px-6 py-14 text-white sm:px-12 lg:px-16 lg:py-20"
+      >
+        <div className="pointer-events-none absolute -right-20 -top-20 h-80 w-80 rounded-full bg-brand-500/40 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 left-10 h-72 w-72 rounded-full bg-emerald-400/20 blur-3xl" />
 
-
-       <div
-      className='   bg-gradient-to-bl from-sky-50 to-sky-300 dark:from-gray-900 dark:to-sky-800
-        md:py-20
-
-        py-20
-
-      '
-       >
-        <div className="max-w-6xl mx-auto space-y-16">
-        <h1 className="text-4xl
-          text-center
-        md:text-5xl font-bold mb-12 text-gray-800 dark:text-gray-100">
-          Welcome to Our Community
-        </h1>
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-          
-          <Card 
-            className="py-16
-            bg-gray-100 dark:bg-gray-800
-            "
-          >
-            <CardHeader>
-           
-                <h2 className="text-2xl text-center 
-                  mx-auto
-                font-extrabold text-gray-800 dark:text-gray-100">
-                    Stay Updated
-                </h2>
-            </CardHeader>
-            <CardBody>
-              <form 
-                onSubmit={handleSubmit}
-              className="space-y-4">
-                <input
-                
-                  type="email"
-                  placeholder="Enter your email"
-            
-                 
-                  className="w-full 
-                  px-4 py-2
-                  bg-white/70 dark:bg-gray-900
-                  border border-gray-300 dark:border-gray-700
-                  rounded-lg
-                    
-                    
-                  "
-                  required
-                />
-                <Button type="submit" className="w-full
-                  bg-blue-900 text-white
-                  hover:bg-blue-800
-
-                ">
-                  Subscribe Now
-                </Button>
-              </form>
-            </CardBody>
-          </Card>
-
-       
-          <div className="flex flex-col items-center space-y-4">
-            <div className="flex -space-x-2">
-              {recentJoins.map((user) => (
-                <motion.div
-                  key={user.id}
-                  whileInView={{ opacity: 1, scale: 1 }}
-                  initial={{ opacity: 0, scale: 0.5 }}
-                 
-                  transition={{ duration: 0.5 }}
-                >
-                  <Avatar 
-                   name={
-                    user.name ? user.name.slice(0, 1).toUpperCase() : ''
-                   }
-                  className="w-8 h-8 border-2 border-white dark:border-gray-800">
-               
-                  </Avatar>
-                </motion.div>
-              ))}
-              <motion.div
-                initial={{ opacity: 0, scale: 0.5 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.5, delay: 0.2 }}
-                className="w-8 h-8 bg-blue-500 rounded-full border-2 border-white dark:border-gray-800 flex items-center justify-center text-white font-bold"
-              >
-                <UserPlus size={16} />
-              </motion.div>
+        <div className="relative grid items-center gap-12 lg:grid-cols-2">
+          <div className="space-y-6">
+            <div className="flex items-center gap-4">
+              <div className="flex -space-x-3">
+                {recentJoins.map((initial, i) => (
+                  <span
+                    key={initial}
+                    className={`grid h-10 w-10 place-items-center rounded-full border-2 border-ink text-sm font-bold text-ink ${avatarTints[i]}`}
+                  >
+                    {initial}
+                  </span>
+                ))}
+              </div>
+              <p className="text-sm font-semibold text-white/70">+10,000 pet lovers</p>
             </div>
-            <p className="text-lg font-semibold text-gray-700 dark:text-gray-300">
-              Join 10,000+ pet lovers today!
+            <h2 className="font-display text-4xl font-bold leading-tight md:text-5xl">
+              Welcome to our <span className="text-brand-400">community.</span>
+            </h2>
+            <p className="max-w-md text-lg text-white/70">
+              Share your pet stories, learn from experienced owners, and connect with people who love animals as much
+              as you do.
             </p>
-            <p className="text-sm text-gray-600 dark:text-gray-400 text-center">
-              Share your pet stories and connect with other pet enthusiasts.
-            </p>
+            <Link href="/register" className="btn-brand">
+              Create your free account <ArrowRight size={18} />
+            </Link>
+          </div>
+
+          <div className="rounded-3xl border border-white/10 bg-white/5 p-7 backdrop-blur sm:p-9">
+            <span className="mb-5 grid h-12 w-12 place-items-center rounded-2xl bg-brand-500">
+              <Mail size={22} />
+            </span>
+            <h3 className="font-display text-2xl font-semibold">Stay updated</h3>
+            <p className="mt-2 text-white/65">Get the best tips and stories of the week. No spam, ever.</p>
+            <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-3 sm:flex-row">
+              <input
+                type="email"
+                placeholder="Enter your email"
+                required
+                className="min-w-0 flex-1 rounded-full border border-white/15 bg-white/10 px-5 py-3 text-white placeholder:text-white/40 focus:border-brand-400 focus:outline-none"
+              />
+              <button type="submit" className="btn-brand shrink-0">
+                Subscribe
+              </button>
+            </form>
           </div>
         </div>
-
-        </div>
-        </div>
-    );
+      </motion.div>
+    </section>
+  );
 };
 
 export default JoinNow;

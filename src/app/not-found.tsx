@@ -1,14 +1,22 @@
 import Link from "next/link";
+import { PawPrint } from "lucide-react";
 
 const NotFoundPage = () => {
   return (
-    <div className="flex items-center justify-center h-screen bg-gray-100">
+    <div className="paw-bg flex min-h-screen items-center justify-center bg-background px-6">
       <div className="text-center">
-        <h1 className="text-6xl font-bold text-red-600">404</h1>
-        <p className="mt-4 text-xl text-gray-700">Oops! The page you are looking for does not exist.</p>
-        <p className="mt-2 text-lg text-gray-500">It might have been removed or is temporarily unavailable.</p>
-        <Link href="/" className="mt-6 inline-block px-4 py-2 text-white bg-blue-900 rounded hover:bg-blue-900/50 transition duration-200">
-          Go to Home
+        <span className="mx-auto mb-6 grid h-16 w-16 place-items-center rounded-3xl bg-brand-500 text-white shadow-glow">
+          <PawPrint size={30} />
+        </span>
+        <h1 className="font-display text-8xl font-bold text-ink dark:text-white">
+          4<span className="text-brand-500">0</span>4
+        </h1>
+        <p className="mt-4 font-display text-2xl font-semibold">This trail went cold.</p>
+        <p className="mt-2 text-muted-foreground">
+          The page you&rsquo;re sniffing for doesn&rsquo;t exist or has wandered off.
+        </p>
+        <Link href="/" className="btn-brand mt-8">
+          Back to home
         </Link>
       </div>
     </div>

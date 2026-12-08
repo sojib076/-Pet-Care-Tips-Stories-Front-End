@@ -1,25 +1,27 @@
 "use client";
 
-import { Switch } from "@nextui-org/react";
+import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 
-export function ThemeSwitcher() {
+export function ThemeSwitcher({ className = "" }: { className?: string }) {
   const [mounted, setMounted] = useState(false);
-  const { theme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  if (!mounted) return <Switch />;
-
-  
+  const isDark = mounted && resolvedTheme === "dark";
 
   return (
-    <Switch
-      isSelected={theme === "dark" ? true : false}
-      onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-    />
+    <button
+      type="button"
+      aria-label="Toggle color theme"
+      onClick={() => setTheme(isDark ? "light" : "dark")}
+      className={`grid h-10 w-10 place-items-center rounded-full border border-ink/10 bg-white/70 text-ink transition-all hover:rotate-12 hover:border-brand-300 hover:text-brand-600 dark:border-white/10 dark:bg-white/5 dark:text-white dark:hover:text-brand-300 ${className}`}
+    >
+      {isDark ? <Sun size={18} /> : <Moon size={18} />}
+    </button>
   );
 }
