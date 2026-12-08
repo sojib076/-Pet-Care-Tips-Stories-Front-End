@@ -1,17 +1,20 @@
-
 import "./globals.css";
 import Providers from "./lib/Providers";
-import { Fredoka } from 'next/font/google';
-
+import { Fredoka, Nunito } from "next/font/google";
 
 const fredoka = Fredoka({
-  subsets: ['latin'],         // Specify the character subsets you need
-  weight: ['400', '700'],     // Specify the font weights you intend to use
-  display: 'swap',            // Ensures text is visible while the font loads
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+  variable: "--font-display",
 });
 
-
-
+const nunito = Nunito({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  display: "swap",
+  variable: "--font-body",
+});
 
 export default function RootLayout({
   children,
@@ -19,11 +22,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-     <body className={`antialiased ${fredoka.className}`}>
-        <Providers>
-          <div className="">{children}</div>
-        </Providers>
+    <html lang="en" suppressHydrationWarning>
+      <body className={`${fredoka.variable} ${nunito.variable} font-sans antialiased`}>
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

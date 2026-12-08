@@ -1,30 +1,60 @@
 "use client";
-import {
-  Button,
-  Navbar,
-  NavbarBrand,
-  NavbarContent,
-  NavbarItem,
-} from "@nextui-org/react";
-import { AlignCenterIcon, X } from "lucide-react";
+
+import { LayoutDashboard, LogOut, Menu, PawPrint, X } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 
 import { useUser } from "@/context/uAuthContext";
 import { logout } from "@/Services/AuthServices";
-import { useState } from "react";
 import { ThemeSwitcher } from "./ThemeSwitcher";
 
+const navLinks = [
+  { href: "/", label: "Home" },
+  { href: "/newsfeed", label: "News Feed" },
+  { href: "/groups", label: "Groups" },
+  { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
+];
 
+const routeMap: Record<string, string> = {
+  user: "/dashboard",
+  admin: "/admin-dashboard",
+};
 
+export function Logo({ light = false }: { light?: boolean }) {
+  return (
+    <Link href="/" className="group flex items-center gap-2">
+      <span className="grid h-10 w-10 place-items-center rounded-2xl bg-brand-500 text-white shadow-glow transition-transform group-hover:-rotate-12">
+        <PawPrint size={20} />
+      </span>
+      <span
+        className={`font-display text-2xl font-bold tracking-tight ${
+          light ? "text-white" : "text-ink dark:text-white"
+        }`}
+      >
+        Ps<span className="text-brand-500">Tips</span>
+      </span>
+    </Link>
+  );
+}
 
 export default function NavBar() {
-  const routeMap: Record<string, string> = {
-    user: "/dashboard",
-    admin: "/admin-dashboard",
-  };
-
-
+  const pathname = usePathname();
   const { user, setIsLoading: userLoading, setUser } = useUser();
+  const [isMobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [pathname]);
 
   const logOutUser = () => {
     logout();
@@ -32,159 +62,149 @@ export default function NavBar() {
     userLoading(false);
   };
 
-  const [isMobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const isActive = (href: string) =>
+    href === "/" ? pathname === "/" : pathname?.startsWith(href);
+
+  const dashboardHref = user ? routeMap[user.role] : undefined;
 
   return (
     <>
-
-      <Navbar maxWidth="2xl" className="lg:block hidden font-bold">
-        <NavbarBrand>
-          <Link className="flex" href="/">
-
-            <p className="font-bold text-inherit px-4"> PsTips </p>
-          </Link>
-        </NavbarBrand>
-
-        <NavbarContent className="hidden sm:flex gap-4" justify="center" >
-          <NavbarItem>
-            <Link color="foreground" href="/">
-              Home
-            </Link>
-          </NavbarItem>
-          <NavbarItem>
-            <Link color="foreground" href="/newsfeed">
-              News feed
-            </Link>
-          </NavbarItem>
-          <NavbarItem >
-            <Link href="about" >
-              About
-            </Link>
-          </NavbarItem>
-          <NavbarItem>
-            <Link href="contact">
-              Contact
-            </Link>
-          </NavbarItem>
-
-          <NavbarItem>
-            <ThemeSwitcher />
-            </NavbarItem>
-
-
-
-          <NavbarItem>
-            {user && <Link href={routeMap[user?.role]}>Dashboard</Link>}
-          </NavbarItem>
-        </NavbarContent>
-        <NavbarContent justify="end">
-
-
-          {user ? (
-            <NavbarItem>
-              <Button onClick={logOutUser} color="primary" variant="flat">
-                Logout
-              </Button>
-            </NavbarItem>
-          )
-            : (
-              <NavbarItem className="hidden lg:flex">
-                <Link href="/login">Login</Link>
-              </NavbarItem>
-            )}
-
-        </NavbarContent>
-      </Navbar>
-
-      {/* Mobile Header */}
-
-      <div className="flex md:hidden justify-between px-4 py-3 bg-blue-900 text-white">
-        <div>
-          <h1 className="text-3xl font-bold text-primary-100">PsTips</h1>
-        </div>
-        <button
-          className="text-white focus:outline-none"
-          onClick={() => setMobileMenuOpen(!isMobileMenuOpen)}
-        >
-          {isMobileMenuOpen ? (
-            <AlignCenterIcon
-              className="transform rotate-90"
-              size={24} />
-          ) : (
-            <AlignCenterIcon
-              size={24}
-
-            />
-          )}
-        </button>
-      </div>
-
-
-
-      <div
-        className={`fixed top-0 right-0 h-full w-3/4  bg-blue-900/90 pl-5 text-white z-50 transform transition-transform duration-700 ease-in-out ${isMobileMenuOpen ? "translate-x-0" : "translate-x-full"}`}
+      <header
+        className={`sticky top-0 z-40 w-full transition-all duration-300 ${
+          scrolled
+            ? "border-b border-border bg-background/80 shadow-sm backdrop-blur-xl"
+            : "bg-transparent"
+        }`}
       >
-        <div className="flex justify-between px-4 py-3">
-          <h1 className="text-2xl font-bold text-primary-100">PsTips</h1>
+        <nav className="container-x flex h-[72px] items-center justify-between">
+          <Logo />
+
+          <ul className="hidden items-center gap-1 rounded-full border border-border bg-card/70 p-1.5 shadow-sm backdrop-blur lg:flex">
+            {navLinks.map((link) => (
+              <li key={link.href}>
+                <Link
+                  href={link.href}
+                  className={`block rounded-full px-4 py-2 text-sm font-bold transition-colors ${
+                    isActive(link.href)
+                      ? "bg-ink text-white dark:bg-white dark:text-ink"
+                      : "text-ink/70 hover:bg-muted hover:text-ink dark:text-white/70 dark:hover:text-white"
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+
+          <div className="hidden items-center gap-3 lg:flex">
+            <ThemeSwitcher />
+            {user ? (
+              <>
+                {dashboardHref && (
+                  <Link href={dashboardHref} className="btn-ghost !px-4 !py-2.5 text-sm">
+                    <LayoutDashboard size={16} /> Dashboard
+                  </Link>
+                )}
+                <button onClick={logOutUser} className="btn-brand !px-5 !py-2.5 text-sm">
+                  <LogOut size={16} /> Logout
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className="px-3 text-sm font-bold text-ink/80 hover:text-brand-600 dark:text-white/80"
+                >
+                  Log in
+                </Link>
+                <Link href="/register" className="btn-brand !px-5 !py-2.5 text-sm">
+                  Join free
+                </Link>
+              </>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2 lg:hidden">
+            <ThemeSwitcher />
+            <button
+              aria-label="Open menu"
+              onClick={() => setMobileMenuOpen(true)}
+              className="grid h-10 w-10 place-items-center rounded-full bg-ink text-white dark:bg-white dark:text-ink"
+            >
+              <Menu size={20} />
+            </button>
+          </div>
+        </nav>
+      </header>
+
+      {/* Mobile drawer */}
+      <div
+        className={`fixed inset-0 z-50 bg-ink/50 backdrop-blur-sm transition-opacity duration-300 lg:hidden ${
+          isMobileMenuOpen ? "opacity-100" : "pointer-events-none opacity-0"
+        }`}
+        onClick={() => setMobileMenuOpen(false)}
+      />
+      <aside
+        className={`fixed right-0 top-0 z-50 flex h-full w-[82%] max-w-sm flex-col bg-ink p-6 text-white shadow-2xl transition-transform duration-500 ease-out lg:hidden ${
+          isMobileMenuOpen ? "translate-x-0" : "translate-x-full"
+        }`}
+      >
+        <div className="flex items-center justify-between">
+          <Logo light />
           <button
-            className="text-white focus:outline-none mr-5"
+            aria-label="Close menu"
             onClick={() => setMobileMenuOpen(false)}
+            className="grid h-10 w-10 place-items-center rounded-full bg-white/10 hover:bg-white/20"
           >
-            <X size={24} />
+            <X size={20} />
           </button>
         </div>
 
-        <div className="flex flex-col gap-4 px-4 items-start text-[15px] font-medium">
-
-
-          <Link href={'/'} className="cursor-pointer hover:text-primary-100 transition-all">
-
-            Home
-
-          </Link>
-          <Link href={'/newsfeed'} className="cursor-pointer hover:text-primary-100 transition-all">
-            News Feed
-          </Link>
-          <Link href={'/about'} className="cursor-pointer hover:text-primary-100 transition-all">
-            About
-          </Link>
-          <Link href={'/contact'} className="cursor-pointer hover:text-primary-100 transition-all">
-            Contact
-          </Link>
-          {user && (
-            <Link href={routeMap[user?.role]} className="cursor-pointer hover:text-primary-100 transition-all">
-              Dashboard
-            </Link>
+        <ul className="mt-10 flex flex-col gap-1">
+          {navLinks.map((link) => (
+            <li key={link.href}>
+              <Link
+                href={link.href}
+                className={`block rounded-2xl px-4 py-3 font-display text-xl font-semibold transition-colors ${
+                  isActive(link.href) ? "bg-brand-500 text-white" : "text-white/80 hover:bg-white/10"
+                }`}
+              >
+                {link.label}
+              </Link>
+            </li>
+          ))}
+          {dashboardHref && (
+            <li>
+              <Link
+                href={dashboardHref}
+                className="block rounded-2xl px-4 py-3 font-display text-xl font-semibold text-white/80 hover:bg-white/10"
+              >
+                Dashboard
+              </Link>
+            </li>
           )}
-          {
-            user ? <Button onClick={logOutUser} variant="flat" className="cursor-pointe text-white bg-yellow-500/70 font-semibold my-5 ml-4  " >
-              Logout
-            </Button> : (
-              <>
-                <Link href={'/login'} className="cursor-pointer hover:text-primary-100 transition-all">
-                  Login
-                </Link>
+        </ul>
 
-                <Link href={'/register'} className="cursor-pointer hover:text-primary-100 transition-all">
-                  Register
-                </Link>
-              </>
-            )
-          }
+        <div className="mt-auto flex flex-col gap-3">
+          {user ? (
+            <button onClick={logOutUser} className="btn-brand w-full">
+              <LogOut size={18} /> Logout
+            </button>
+          ) : (
+            <>
+              <Link href="/register" className="btn-brand w-full">
+                Join free
+              </Link>
+              <Link
+                href="/login"
+                className="inline-flex w-full items-center justify-center rounded-full border border-white/20 px-6 py-3 font-bold"
+              >
+                Log in
+              </Link>
+            </>
+          )}
         </div>
-
-
-      </div>
-
-      {isMobileMenuOpen && (
-        <div
-          className="fixed inset-0 bg-black opacity-50 z-40"
-          onClick={() => setMobileMenuOpen(false)}
-        >
-
-        </div>
-      )}
-
+      </aside>
     </>
   );
 }

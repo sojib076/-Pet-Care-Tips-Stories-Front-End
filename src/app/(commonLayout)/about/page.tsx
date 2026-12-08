@@ -6,7 +6,7 @@ import TeamMember from "../components/page/about/TeamMember";
 
 const About = () => {
     return (
-        <div className="dark:bg-black"> 
+        <div className=""> 
             <Aboutus/>
             <TeamMember/>
             <FAQSection></FAQSection>

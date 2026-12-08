@@ -5,7 +5,7 @@ import Contactus from '../components/page/about/Contactus';
 
 const page = () => {
     return (
-        <div className='dark:bg-black'>
+        <div className=''>
            
             <ContactSection/>
              <Contactus/>

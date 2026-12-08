@@ -1,89 +1,65 @@
 "use client";
 
-
-
 import { motion } from "framer-motion";
+import { Crown, LogIn, PenSquare, UserPlus } from "lucide-react";
 
 const stepsData = [
   {
-    number: "1",
-    title: "Register and Create Your Profile",
-    description: "Sign up and create your user profile to get started.",
-    bgColor: "bg-pink-300",
-    position: "left",
+    icon: UserPlus,
+    title: "Create your profile",
+    description: "Sign up in seconds and introduce yourself and your furry family.",
   },
   {
-    number: "2",
-    title: "Login to Access Your Dashboard",
-    description: "Login to access your profile and begin sharing content.",
-    bgColor: "bg-blue-300",
-    position: "right",
+    icon: LogIn,
+    title: "Open your dashboard",
+    description: "Log in to manage your posts, followers, groups and more.",
   },
   {
-    number: "3",
-    title: "Post and Share Your Content",
-    description: "Post and share your content with others on the platform.",
-    bgColor: "bg-yellow-500",
-    position: "left",
+    icon: PenSquare,
+    title: "Share tips & stories",
+    description: "Post care advice and heartwarming moments with the community.",
   },
   {
-    number: "4",
-    title: "Earn Through Premium Content",
-    description: "Offer premium content to your audience and earn from it.",
-    bgColor: "bg-pink-300",
-    position: "right",
+    icon: Crown,
+    title: "Earn with premium",
+    description: "Offer premium content to your audience and get rewarded.",
   },
 ];
 
 const TutorSteps = () => {
   return (
-    <div className=" p-6 md:p-10 relative my-16  overflow-x-hidden ">
-      <h2 className="text-center font-bold text-5xl">
-        How It Works
-      </h2>
-      <div className="relative flex flex-col space-y-10  md:mt-0  ">
-        {stepsData.map((step, index) => {
-          const isLeft = step.position === "left";
+    <section className="bg-muted/60 py-20 dark:bg-card/40 lg:py-28">
+      <div className="container-x">
+        <div className="mx-auto max-w-2xl text-center">
+          <span className="eyebrow">How it works</span>
+          <h2 className="section-title mt-4">From sign-up to superstar in four steps</h2>
+          <p className="section-lead mt-4">Getting started takes less time than a game of fetch.</p>
+        </div>
 
-          return (
-            <motion.div
-              key={index}
-              whileInView={{ opacity: 1, x: 0 }}
-              initial={{ opacity: 0, x: isLeft ? -50 : 50 }}
-              transition={{ duration: 0.6 }}
-              className="lg:w-[80%] mx-auto lg:mt-10 mt-5 pb-2
-
-             
-              "
+        <ol className="relative mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="absolute left-[12%] right-[12%] top-12 hidden h-0.5 border-t-2 border-dashed border-brand-200 dark:border-brand-500/30 lg:block" />
+          {stepsData.map(({ icon: Icon, title, description }, index) => (
+            <motion.li
+              key={title}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, delay: index * 0.1 }}
+              className="surface group relative p-7 transition-transform hover:-translate-y-1.5"
             >
-              <div className={`relative flex items-center bg-[white]
-                dark:bg-[#1A202C]
-                rounded-lg 
-
-                ${isLeft ? "flex-row" : "flex-row-reverse"} lg:p-4 p-3 shadow-xl shadow-[#E5EEFF]
-                  dark:shadow
-                `}>
-                <div className={`flex items-center justify-center w-12 h-12 rounded-full text-white
-                     dark:text-black
-                  ${step.bgColor} z-10`}>
-                  <span className="text-lg font-bold">{step.number}</span>
-                </div>
-                <div className={`flex-1 ${isLeft ? "lg:pl-8 pl-6" : "lg:pr-8 pr-6"} py-2`}>
-                  <h3 className="lg:text-lg font-semibold
-                    dark:text-white
-                  
-                  ">{step.title}</h3>
-                  <p className="text-gray-600 text-justify
-                    dark:text-gray-400
-                  
-                  ">{step.description}</p>
-                </div>
+              <div className="mb-6 flex items-center justify-between">
+                <span className="grid h-12 w-12 place-items-center rounded-2xl bg-brand-500 text-white shadow-glow transition-transform group-hover:-rotate-6">
+                  <Icon size={22} />
+                </span>
+                <span className="font-display text-5xl font-bold text-muted">0{index + 1}</span>
               </div>
-            </motion.div>
-          );
-        })}
+              <h3 className="font-display text-xl font-semibold">{title}</h3>
+              <p className="mt-2 text-muted-foreground">{description}</p>
+            </motion.li>
+          ))}
+        </ol>
       </div>
-    </div>
+    </section>
   );
 };
 
